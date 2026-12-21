@@ -46,7 +46,7 @@ Sona Bookz is not BARD or Bookshare. Those lend newer, copyrighted books to peop
 
 - **Linux:** `bash scripts/build-linux.sh`, or with Nix: `nix-build`, then `result/bin/sona-bookz`. Downloaded books go in `~/.local/share/sona-bookz/books`.
 - **Windows:** SonaBookz-Setup.exe on the [release page](https://github.com/sona-groop/sona-bookz/releases).
-- **Android:** SonaBookz.apk on the release page.
+- **Android:** SonaBookz.apk on the release page. While a book plays, a "Now playing" notification (with Play and Pause) keeps it going with the screen off or in other apps. Android 13 and newer ask once whether Sona Bookz may show notifications; the book keeps playing either way.
 - **iPhone, iPad and any web browser:** https://sona-groop.github.io/sona-bookz/ (add it to the Home Screen). Downloads are kept by the browser.
 
 ## For developers

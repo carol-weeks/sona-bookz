@@ -81,6 +81,7 @@ function page(id, title, kids, focus, back) {
 
 // ---- Profiles ------------------------------------------------------------------------------------------
 function signInPage(first) {
+  if (cur) stopBook(true);           // signing out stops the book (its place is saved first)
   user = null;
   const names = Object.keys(P.users).sort((a, b) => (b === P.last) - (a === P.last) || a.localeCompare(b));
   const people = names.map(n => btn(n, () => signIn(n), (P.users[n].salt ? "Has a password. " : "") + fixSave(P.users[n].save).shelf.length + " books on the bookshelf"));
@@ -243,8 +244,14 @@ function stopBook(quiet) {
   const a = audio(); if (!a) return;
   if (cur) savePlace();
   a.pause(); a.removeAttribute("src"); try { a.load(); } catch (e) { /* nothing loaded */ }
-  if (quiet) cur = null;
+  if (quiet) { cur = null; if (native && native.stopped) { try { native.stopped(); } catch (e) { /* not on a phone */ } } }
   setSleep(0, true);
+}
+// Android: show the book in the Now playing notification, which keeps it playing in the background.
+function tellPhone() {
+  if (!native || !native.playing || !cur) return;
+  const a = audio(), c = cur.chapters[cur.chapter];
+  try { native.playing(!a.paused && !a.ended, cur.book.t, "Chapter " + (cur.chapter + 1) + " of " + cur.chapters.length + ": " + c.title); } catch (e) { /* not on a phone */ }
 }
 function savePlace() { if (!cur) return; const a = audio(); rememberPlace(save(), cur.book, cur.chapter, a.currentTime || 0, cur.chapters.length); persist(); lastSaved = Date.now(); }
 function togglePlay() {
@@ -443,7 +450,9 @@ window.addEventListener("DOMContentLoaded", () => {
   const a = audio();
   a.addEventListener("ended", onEnded);
   a.addEventListener("timeupdate", () => { if (Date.now() - lastSaved > 5000) savePlace(); updatePlayer(); });
-  a.addEventListener("play", updatePlayer); a.addEventListener("pause", updatePlayer);
+  a.addEventListener("play", () => { updatePlayer(); tellPhone(); });
+  a.addEventListener("pause", () => { updatePlayer(); tellPhone(); });
+  a.addEventListener("ended", tellPhone);
   a.addEventListener("error", () => { if (cur && a.getAttribute("src")) { play("wrong"); say("This chapter could not be played. Check the internet connection, then press Play again.", true); } });
   $("nowplay").addEventListener("click", togglePlay);
   $("nowopen").addEventListener("click", () => playerPage());
@@ -453,3 +462,4 @@ window.addEventListener("DOMContentLoaded", () => {
 // The Android app calls these: the Back button, and saving the place when the app goes to the background.
 window.appBack = () => { if (backFn) { backFn(); return true; } return false; };
 window.appPause = () => { savePlace(); persist(); };
+window.appToggle = () => togglePlay();        // Play or Pause in the Now playing notification
