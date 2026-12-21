@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sona Bookz for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Always Reading With Sona for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Free audiobooks read by people (LibriVox, public domain), for kids, teens and adults,
 // for blind and sighted readers. The shelves and rules are shared with the phone, Windows
 // and web app (in ../www).
@@ -13,7 +13,7 @@ let Gst = null;
 try { imports.gi.versions.Gst = "1.0"; Gst = imports.gi.Gst; Gst.init(null); } catch (e) { Gst = null; }
 
 const APP_ID = "org.sona.Bookz";
-const NAME = "Sona Bookz";
+const NAME = "Always Reading With Sona";
 const HERE = GLib.path_get_dirname(System.programPath || System.programInvocationName);
 const WWW = GLib.getenv("SONA_BOOKZ_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("SONA_BOOKZ_SILENT");      // tests: no speech, no sound effects
@@ -642,8 +642,9 @@ function selfTest(w) {
       w.setSleep(15); if (!w.sleepAt) { fail("sleep"); return false; } w.setSleep(0);
       w.chaptersPage(b); w.bookmarksPage(null); w.homePage();
       w.onlineSearch("twenty thousand leagues");
-      GLib.timeout_add(GLib.PRIORITY_DEFAULT, 8000, () => {
-        if (w.pageId !== "list") { fail("online search: " + w.status.get_text()); return false; }
+      let waitedSearch = 0;
+      GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+        if (w.pageId !== "list") { if (++waitedSearch < 40) return true; fail("online search: " + w.status.get_text()); return false; }
         const small = NS.BOOKS.filter(x => NS.secondsOf(x.r) > 60).sort((x, y) => NS.secondsOf(x.r) - NS.secondsOf(y.r))[0];
         w.bookPage(small); w.download(small);
         let t = 0;

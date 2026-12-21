@@ -1,5 +1,5 @@
 /*
- * Sona Bookz for Android. Shows the app (assets/www) in a WebView and connects it
+ * Always Reading With Sona for Android. Shows the app (assets/www) in a WebView and connects it
  * to Android: TalkBack announcements, the phone's text-to-speech voice, the Back button,
  * and the Now playing notification that keeps a book going in the background (PlaybackService).
  * Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.

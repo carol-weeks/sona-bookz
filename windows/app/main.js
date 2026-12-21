@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sona Bookz for Windows: shows the app (www) in a window that NVDA, JAWS and Narrator can read.
+// Always Reading With Sona for Windows: shows the app (www) in a window that NVDA, JAWS and Narrator can read.
 // It only goes on the internet to the Internet Archive, where the LibriVox books are.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
@@ -27,7 +27,7 @@ app.whenReady().then(() => {
     { role: "editMenu" },
     { label: "&View", submenu: [{ role: "zoomIn" }, { role: "zoomOut" }, { role: "resetZoom" }, { role: "togglefullscreen" }] }
   ]));
-  win = new BrowserWindow({ width: 1000, height: 780, title: "Sona Bookz", icon: path.join(__dirname, "icon.ico"),
+  win = new BrowserWindow({ width: 1000, height: 780, title: "Always Reading With Sona", icon: path.join(__dirname, "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true, nodeIntegration: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", e => { if (!e.url.startsWith("app://")) e.preventDefault(); });

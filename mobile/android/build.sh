@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Sona Bookz for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
+# Build Always Reading With Sona for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
 # Makes build/SonaBookz.apk with the app from ../www, signed with release.keystore.
 # Keep release.keystore and its password file safe (they are not in git):
 # phones only accept updates signed with the same key.
@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-3}
-VERSION_NAME=${VERSION_NAME:-1.1.1}
+VERSION_CODE=${VERSION_CODE:-4}
+VERSION_NAME=${VERSION_NAME:-1.2.0}
 :
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets
 cp -rL ../../www build/assets/www
@@ -28,7 +28,7 @@ if [ ! -f release.keystore ]; then
   chmod 600 release.keystore.password
   keytool -genkeypair -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
     -alias sonabookz -keyalg RSA -keysize 3072 -validity 10000 \
-    -dname "CN=Sona Bookz" >/dev/null 2>&1
+    -dname "CN=Always Reading With Sona" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks release.keystore --ks-key-alias sonabookz \
   --ks-pass file:release.keystore.password --out build/SonaBookz.apk build/aligned.apk
