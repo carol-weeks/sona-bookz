@@ -8,7 +8,12 @@ const NS = (0, eval)(["../www/sounds.js", "../www/books_data.js", "../www/bookz.
 let n = 0, bad = 0;
 function ok(c, msg) { n++; if (!c) { bad++; print("FAILED: " + msg); } }
 ok(NS.BOOKS.length > 2000, "many books: " + NS.BOOKS.length);
-ok(NS.SHELVES.length === 32, "32 shelves");
+ok(NS.SHELVES.length === 33, "33 shelves");
+const kfc = NS.booksIn("kids-full-cast", "kids");
+ok(kfc.length >= 40 && kfc.every(b => b.age === "kids" && b.g.includes("full-cast")), "kids graphic audio books: " + kfc.length);
+ok(["Alice's Adventures in Wonderland", "Peter Pan", "The Wonderful Wizard of Oz", "Treasure Island"].every(t => kfc.some(b => b.t.startsWith(t))), "kids classics on the kids shelf");
+ok(!kfc.some(b => /wild duck/i.test(b.t)), "no grown-up plays on the kids shelf");
+ok(NS.shelvesFor("kids").slice(0, 6).some(s => s.id === "kids-full-cast" && s.name === "Graphic Audio Books for Kids" && /full cast/.test(s.about)), "kids see it with their own shelves");
 const fc = NS.SHELVES.find(s => s.id === "full-cast");
 ok(fc && fc.name === "Graphic Audio Books" && /different voice for each character/.test(fc.about) && fc.store === "https://www.graphicaudio.net/", "graphic audio shelf");
 const dramas = NS.BOOKS.filter(b => b.src === "drama");

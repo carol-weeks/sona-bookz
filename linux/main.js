@@ -93,6 +93,7 @@ class Effects {
 class BookPlayer {
   constructor(onEnd, onError) {
     this.pb = null; this.rate = 1; this.playing = false; this.onEnd = onEnd; this.onError = onError; this.pendingSeek = -1;
+    this.seeking = null;     // where a jump is going, until the stream gets there (slow on the internet)
     if (!Gst || !Gst.ElementFactory.find("playbin")) return;
     this.pb = Gst.ElementFactory.make("playbin", "book");
     const st = Gst.ElementFactory.make("scaletempo", null);      // faster or slower without chipmunk voices
@@ -101,8 +102,11 @@ class BookPlayer {
     const bus = this.pb.get_bus(); bus.add_signal_watch();
     bus.connect("message", (_b, m) => {
       if (m.type === Gst.MessageType.EOS) { this.playing = false; this.onEnd(); }
-      else if (m.type === Gst.MessageType.ERROR) { this.playing = false; this.pb.set_state(Gst.State.NULL); this.onError(m.parse_error()[0].message); }
-      else if (m.type === Gst.MessageType.ASYNC_DONE && this.pendingSeek >= 0) { const p = this.pendingSeek; this.pendingSeek = -1; this.seek(p); }
+      else if (m.type === Gst.MessageType.ERROR) { this.playing = false; this.seeking = null; this.pendingSeek = -1; this.pb.set_state(Gst.State.NULL); this.onError(m.parse_error()[0].message); }
+      else if (m.type === Gst.MessageType.ASYNC_DONE) {
+        if (this.pendingSeek >= 0) { const p = this.pendingSeek; this.pendingSeek = -1; this.seek(p); }
+        else this.seeking = null;
+      }
     });
   }
   get ok() { return !!this.pb; }
@@ -110,17 +114,23 @@ class BookPlayer {
     if (!this.pb) return;
     this.pb.set_state(Gst.State.NULL); this.pb.set_property("uri", uri);
     this.pendingSeek = pos > 0 || this.rate !== 1 ? pos : -1;
+    this.seeking = pos > 0 ? pos : null;
     this.playing = !!play;
     this.pb.set_state(play ? Gst.State.PLAYING : Gst.State.PAUSED);
   }
   play() { if (this.pb) { this.pb.set_state(Gst.State.PLAYING); this.playing = true; } }
   pause() { if (this.pb) { this.pb.set_state(Gst.State.PAUSED); this.playing = false; } }
-  stop() { if (this.pb) { this.pb.set_state(Gst.State.NULL); this.playing = false; } }
-  position() { if (!this.pb) return 0; const [ok, p] = this.pb.query_position(Gst.Format.TIME); return ok && p > 0 ? p / Gst.SECOND : 0; }
+  stop() { if (this.pb) { this.pb.set_state(Gst.State.NULL); this.playing = false; this.seeking = null; this.pendingSeek = -1; } }
+  position() {
+    if (!this.pb) return 0;
+    if (this.seeking !== null) return this.seeking;
+    const [ok, p] = this.pb.query_position(Gst.Format.TIME); return ok && p > 0 ? p / Gst.SECOND : 0;
+  }
   duration() { if (!this.pb) return 0; const [ok, d] = this.pb.query_duration(Gst.Format.TIME); return ok && d > 0 ? d / Gst.SECOND : 0; }
   seek(secs) {
     if (!this.pb) return;
-    this.pb.seek(this.rate, Gst.Format.TIME, Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE, Gst.SeekType.SET, Math.max(0, secs) * Gst.SECOND, Gst.SeekType.NONE, -1);
+    this.seeking = Math.max(0, secs);
+    if (!this.pb.seek(this.rate, Gst.Format.TIME, Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE, Gst.SeekType.SET, Math.max(0, secs) * Gst.SECOND, Gst.SeekType.NONE, -1)) this.seeking = null;
   }
   setRate(r) { this.rate = r; this.seek(this.position()); }
   quit() { if (this.pb) { this.pb.set_state(Gst.State.NULL); this.pb.get_bus().remove_signal_watch(); } }
@@ -627,6 +637,8 @@ function selfTest(w) {
   for (const [a] of NS.AGES) w.shelvesPage(a);
   const fc = NS.shelf("full-cast"); w.listPage(NS.booksIn("full-cast"), fc.name, () => {}, 0, fc.about);
   if (w.status.get_text().indexOf("a different voice for each character") < 0) return fail("graphic audio shelf");
+  const kidsShelves = NS.shelvesFor("kids").map(x => x.id);
+  if (kidsShelves.indexOf("kids-full-cast") < 0 || kidsShelves.indexOf("kids-full-cast") > 5) return fail("kids graphic audio shelf: " + kidsShelves.join(","));
   w.bookPage(NS.findBook("RedPandaAdventures"));
   w.shelvesPage(""); const kids = NS.booksIn("kids-stories", "kids"); w.listPage(kids, "Kids", () => {}); w.listPage(kids, "Kids", () => {}, 25);
   const b = kids[0]; w.bookPage(b); w.toggleShelf(b); if (!NS.onShelf(w.save(), b.id)) return fail("shelf");
@@ -639,7 +651,9 @@ function selfTest(w) {
     if (w.pageId !== "player") { fail("player page"); return false; }
     w.togglePlay(); if (w.player.playing) { fail("pause"); return false; }
     const p0 = w.player.position(); w.skip(30);
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+    let waitedSkip = 0;
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+      if (w.player.seeking !== null && ++waitedSkip < 40) return true;
       const p1 = w.player.position(); if (Math.abs(p1 - p0 - 30) > 3) { fail("skip " + p0 + " -> " + p1); return false; }
       w.changeRate(true); if (w.settings.playRate !== 1.25) { fail("rate"); return false; }
       w.addMark(); if (NS.allBookmarks(w.save()).length !== 1) { fail("bookmark"); return false; }
