@@ -8,10 +8,11 @@ Sona Bookz works like a talking-book library. Browse shelves by age and genre, o
 
 The books are **LibriVox** recordings: volunteers read books that are in the public domain, so they are free and legal for everyone, everywhere. Sona Bookz plays them from the **Internet Archive**, where LibriVox keeps them.
 
-- **2,220 books on 31 shelves**, most listened to first:
+- **2,375 books on 32 shelves**, most listened to first:
   - **Kids:** Children's Stories, Fairy Tales and Fables, Animal Stories, Poems and Nursery Rhymes, Adventure for Kids.
   - **Teens:** Teens and Young Adults.
-  - **Adults:** Action and Adventure, Mystery and Detective, Science Fiction, Fantasy, Horror and Ghost Stories, Romance, Westerns, Historical Fiction, Humor, Classic Novels, Short Stories, Sea Stories, War and Military, Myths and Legends, Christmas and Holidays, Poetry, Plays and Drama, Biography and Memoir, History, Faith and Religion, Philosophy, Science and Nature, Self-Help, Travel and Exploration, Cooking and Home.
+  - **Adults:** Action and Adventure, Mystery and Detective, Science Fiction, Fantasy, Horror and Ghost Stories, Romance, Westerns, Historical Fiction, Humor, Classic Novels, Short Stories, Sea Stories, War and Military, Myths and Legends, Christmas and Holidays, Poetry, Plays and Drama, **Full-Cast Audio Dramas**, Biography and Memoir, History, Faith and Religion, Philosophy, Science and Nature, Self-Help, Travel and Exploration, Cooking and Home.
+- **Full-Cast Audio Dramas** (new in 1.1.0): 182 books read by a full cast, a different reader for each character, like a play or a radio drama, sometimes with music and sound effects (LibriVox calls them dramatic readings). This is the free, public-domain kind of "graphic audio"; GraphicAudio's own books are sold by that company and are not in Sona Bookz.
 - **Search all of LibriVox:** about 20,000 books, by title or author.
 - Kids see only books for children; teens see books for kids and teens; adults see everything.
 
@@ -51,6 +52,7 @@ Sona Bookz is not BARD or Bookshare. Those lend newer, copyrighted books to peop
 ## For developers
 
 - `www/books_data.js`: the shelves, made by `python3 tools/build_catalog.py` from the Internet Archive.
+- When the Internet Archive is busy (errors 429 or 500 to 504), both apps quietly try again, up to three more times.
 - `www/bookz.js`: shelves, search, chapters, places and bookmarks, shared by every version.
 - `www/app.js`: the phone, Windows and web app. `linux/main.js`: the Linux app (GJS, GTK 3, GStreamer, libsoup).
 - `www/sounds.js`: the sound effects, made by a small synthesizer; on Linux saved as 24-bit, 48,000 Hz stereo WAV.
