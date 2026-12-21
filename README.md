@@ -1,0 +1,66 @@
+# Sona Bookz
+
+Free audiobooks read by people, for kids, teens and adults. Made for blind and sighted readers: every button works from the keyboard or a touch screen, has a name for screen readers, and the app says what happens.
+
+Sona Bookz works like a talking-book library. Browse shelves by age and genre, or search, then listen with a player that remembers your place, has bookmarks, a sleep timer and reading speed, and can download books to hear without the internet.
+
+## The books
+
+The books are **LibriVox** recordings: volunteers read books that are in the public domain, so they are free and legal for everyone, everywhere. Sona Bookz plays them from the **Internet Archive**, where LibriVox keeps them.
+
+- **2,220 books on 31 shelves**, most listened to first:
+  - **Kids:** Children's Stories, Fairy Tales and Fables, Animal Stories, Poems and Nursery Rhymes, Adventure for Kids.
+  - **Teens:** Teens and Young Adults.
+  - **Adults:** Action and Adventure, Mystery and Detective, Science Fiction, Fantasy, Horror and Ghost Stories, Romance, Westerns, Historical Fiction, Humor, Classic Novels, Short Stories, Sea Stories, War and Military, Myths and Legends, Christmas and Holidays, Poetry, Plays and Drama, Biography and Memoir, History, Faith and Religion, Philosophy, Science and Nature, Self-Help, Travel and Exploration, Cooking and Home.
+- **Search all of LibriVox:** about 20,000 books, by title or author.
+- Kids see only books for children; teens see books for kids and teens; adults see everything.
+
+Sona Bookz is not BARD or Bookshare. Those lend newer, copyrighted books to people who qualify. Sona Bookz only has public-domain books, so anyone can use it, with no sign-up.
+
+## Using it
+
+- **Who is reading today?** Each person has a profile (a password is optional) with their own bookshelf, places, bookmarks and settings. Or continue as a guest.
+- **Home:** Continue listening, My Books, Kids, Teens, Adults, All shelves, Find a book, Bookmarks, Settings, Help.
+- **A book's page:** what the book is about and how long it is, Play or Resume, Start over, Chapters, Add to My Books, Download to listen without internet, and its bookmarks.
+- **The player:** Play or pause, Back and Forward 30 seconds, Previous and Next chapter, Slower and Faster (half speed to three times, the voice keeps its pitch), Add a bookmark, Where am I?, Chapters, and a sleep timer (15, 30, 45 minutes, an hour, or the end of the chapter). The next chapter plays by itself.
+- **My Books:** your bookshelf, recently played books, and downloaded books.
+
+### Keys
+
+| Key | What it does |
+| --- | --- |
+| Space | Play or pause (in the player) |
+| Left / Right arrow | Back or forward 30 seconds |
+| Page Up / Page Down | Previous or next chapter |
+| Minus / Plus (or [ and ]) | Slower or faster |
+| B | Add a bookmark |
+| W | Where am I? |
+| S | Sleep timer |
+| Alt+H, Alt+P, Alt+M, Alt+F | Home, the player, My Books, Find a book |
+| Escape | Back |
+| F1 | Help |
+| F2, F3 (Linux) | The app's voice on or off, sound effects on or off |
+
+## Get it
+
+- **Linux:** `bash scripts/build-linux.sh`, or with Nix: `nix-build`, then `result/bin/sona-bookz`. Downloaded books go in `~/.local/share/sona-bookz/books`.
+- **Windows:** SonaBookz-Setup.exe on the [release page](https://github.com/sona-groop/sona-bookz/releases).
+- **Android:** SonaBookz.apk on the release page.
+- **iPhone, iPad and any web browser:** https://sona-groop.github.io/sona-bookz/ (add it to the Home Screen). Downloads are kept by the browser.
+
+## For developers
+
+- `www/books_data.js`: the shelves, made by `python3 tools/build_catalog.py` from the Internet Archive.
+- `www/bookz.js`: shelves, search, chapters, places and bookmarks, shared by every version.
+- `www/app.js`: the phone, Windows and web app. `linux/main.js`: the Linux app (GJS, GTK 3, GStreamer, libsoup).
+- `www/sounds.js`: the sound effects, made by a small synthesizer; on Linux saved as 24-bit, 48,000 Hz stereo WAV.
+- Tests: `gjs tests/test_bookz.js` (run by nix-build), `tests/web_test.sh` (hidden browser, real books), `tests/linux_selftest.sh` (hidden screen, real books, a download).
+- Android: `cd mobile/android && nix-shell sdk.nix --run ./build.sh`. Windows: `nix-shell -p curl unzip zip nsis librsvg imagemagick python3 --run windows/build.sh`.
+
+## License
+
+Sona Bookz is free software under the GNU Affero General Public License, version 3 or later. See [LICENSE](LICENSE).
+
+Copyright (C) 2026 Carol and Josh (jhdrummer3).
+
+The audiobooks are LibriVox recordings in the public domain. LibriVox and the Internet Archive are not part of Sona Bookz.
