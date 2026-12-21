@@ -80,6 +80,8 @@ with sync_playwright() as p:
     check(pg.evaluate("document.querySelector('h1').textContent") == "Kids", "kids page")
     first_shelf = pg.evaluate("document.activeElement.textContent")
     check(first_shelf.startswith("Children's Stories"), first_shelf)
+    kids_shelves = pg.evaluate("[...document.querySelectorAll('main button')].map(b => b.textContent)")
+    check(any(t.startswith("Graphic Audio Books for Kids (") for t in kids_shelves[:6]), "kids graphic audio shelf: " + str(kids_shelves[:7]))
     pg.keyboard.press("Enter")
     check(pg.evaluate("document.querySelector('h1').textContent").startswith("Children's Stories"), "list")
     pg.keyboard.press("Enter")

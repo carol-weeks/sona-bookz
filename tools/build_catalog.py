@@ -28,6 +28,8 @@ SHELVES = [
     ("kids-animals", "Animal Stories", "kids", ["animals", "animal stories", "dogs", "horses"]),
     ("kids-poems", "Poems and Nursery Rhymes for Children", "kids", ["nursery rhymes", "children's poetry", "children's verse"]),
     ("kids-adventure", "Adventure for Kids", "kids", ["juvenile adventure", "boys", "girls"]),
+    # 1.3.0: the full-cast books for children, from the Graphic Audio Books shelf (no search of its own).
+    ("kids-full-cast", "Graphic Audio Books for Kids", "kids", None),
     ("teen", "Teens and Young Adults", "teens", ["young adult", "teen", "school stories", "coming of age"]),
     ("adventure", "Action and Adventure", "adults", ["action & adventure fiction", "adventure"]),
     ("mystery", "Mystery and Detective", "adults", ["detective fiction", "mystery", "crime", "detective"]),
@@ -62,6 +64,12 @@ ABOUT = {"full-cast": "Graphic audio books: a full cast, with a different voice 
                      "and sound effects, like a radio drama. Free full-cast LibriVox books, and audio dramas their "
                      "makers share for free. GraphicAudio's own books are sold in their store; the button below opens it."}
 STORE = {"full-cast": "https://www.graphicaudio.net/"}
+ABOUT["kids-full-cast"] = ("Stories for children read by a full cast, with a different voice for each character, "
+                           "like a play: Oz, Peter Pan, Alice, Winnie-the-Pooh, Beatrix Potter and more.")
+# Children's classics among the full-cast books whose subjects do not say "children".
+KIDS_FULL_CAST = re.compile(r"(?i)^(alice's adventures in wonderland|new adventures of alice|the marvelous land of oz|"
+                            r"the wonderful wizard of oz|treasure island|a little princess|the book of dragons|"
+                            r"little women|a christmas carol)\b")
 # 1.2.0: full-cast audio dramas, with music and sound effects, that their makers share for free under a
 # Creative Commons license (picked by hand: uploaders' license marks are not always right).
 DRAMAS = [("RedPandaAdventures", "teens"), ("BlackJackJustice", "adults"), ("EdictZero", "adults")]
@@ -143,6 +151,8 @@ def subjects(doc):
 def main():
     books = {}
     for sid, name, age, words in SHELVES:
+        if words is None:
+            continue
         docs = search(words, 250 if sid == "full-cast" else PER_SHELF, kids=(age == "kids"))
         print(f"{name}: {len(docs)}", flush=True)
         for d in docs:
@@ -177,6 +187,12 @@ def main():
                         "n": 10 ** 7, "g": ["full-cast"], "age": age, "src": "drama", "lic": lic,
                         "licurl": m["licenseurl"], "parts": len(mp3)}
         print(f"  drama {ident}: {len(mp3)} episodes")
+    for b in books.values():
+        if "full-cast" in b["g"]:
+            if KIDS_FULL_CAST.match(b["t"]):
+                b["age"] = "kids"
+            if b["age"] == "kids":
+                b["g"].append("kids-full-cast")
     out = sorted(books.values(), key=lambda b: -b["n"])
     shelves = [dict({"id": s, "name": n, "age": a}, **({"about": ABOUT[s]} if s in ABOUT else {}),
                     **({"store": STORE[s]} if s in STORE else {})) for s, n, a, _w in SHELVES]
