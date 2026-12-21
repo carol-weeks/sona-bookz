@@ -3,7 +3,7 @@
 // It only goes on the internet to the Internet Archive, where the LibriVox books are.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-const { app, BrowserWindow, Menu, ipcMain, session, protocol, net } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, session, protocol, net, shell } = require("electron");
 const path = require("path");
 const { pathToFileURL } = require("url");
 // The app is served as app://bookz/, a secure address, so it can keep downloaded books.
@@ -29,7 +29,8 @@ app.whenReady().then(() => {
   ]));
   win = new BrowserWindow({ width: 1000, height: 780, title: "Book Adventures With Sona", icon: path.join(__dirname, "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true, nodeIntegration: false } });
-  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  // The Graphic Audio Books shelf's store button opens the GraphicAudio store in the web browser.
+  win.webContents.setWindowOpenHandler(d => { if (d.url.startsWith("https://www.graphicaudio.net/")) shell.openExternal(d.url); return { action: "deny" }; });
   win.webContents.on("will-navigate", e => { if (!e.url.startsWith("app://")) e.preventDefault(); });
   win.loadURL("app://bookz/index.html");
 });

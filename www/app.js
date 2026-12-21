@@ -139,18 +139,24 @@ function homePage(greet) {
 let listState = null;
 function shelvesPage(age) {
   const shelves = shelvesFor(age);
-  const items = shelves.map(sh => btn(sh.name + " (" + booksIn(sh.id, age).length + ")", () => listPage(booksIn(sh.id, age), sh.name + (age ? " for " + ageName(age).toLowerCase() : ""), () => shelvesPage(age), 0, sh.about), sh.about));
+  const items = shelves.map(sh => btn(sh.name + " (" + booksIn(sh.id, age).length + ")", () => listPage(booksIn(sh.id, age), sh.name + (age ? " for " + ageName(age).toLowerCase() : ""), () => shelvesPage(age), 0, sh.about, sh.store), sh.about));
   page("shelves", age ? ageName(age) : "All shelves", [p_(age === "kids" ? "Books for children: stories, fairy tales, animals, poems and adventures." : age === "teens" ? "Books for teens, and the children's classics too." : age === "adults" ? "Every shelf, for grown-ups." : "Every shelf, for every age."),
     ...items, btn("Back", () => homePage())], items[0], () => homePage());
   say((age ? ageName(age) + ". " : "All shelves. ") + shelves.length + " shelves. The first is " + shelves[0].name + ".", true);
 }
-function listPage(list, title, back, start, about) {
+function openStore(url) {
+  say(STORE_NOTE, true);
+  if (native && native.openUrl) { try { native.openUrl(url); return; } catch (e) { /* use the browser */ } }
+  window.open(url, "_blank", "noopener");
+}
+function listPage(list, title, back, start, about, store) {
   start = start || 0; listState = [list, title, back, start];
   const s = save(), part = list.slice(start, start + PAGE_SIZE);
   const items = part.map(b => btn(bookLine(b, s) + (onShelf(s, b.id) ? " On My Books." : ""), () => bookPage(b, () => listPage(list, title, back, start))));
-  const more = start + PAGE_SIZE < list.length ? btn("More books (" + (list.length - start - PAGE_SIZE) + " more)", () => listPage(list, title, back, start + PAGE_SIZE, about)) : null;
-  const prev = start ? btn("Earlier books", () => listPage(list, title, back, Math.max(0, start - PAGE_SIZE), about)) : null;
-  page("list", title, [about ? p_(about) : null, p_(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, btn("Back", back)], items[0], back);
+  const more = start + PAGE_SIZE < list.length ? btn("More books (" + (list.length - start - PAGE_SIZE) + " more)", () => listPage(list, title, back, start + PAGE_SIZE, about, store)) : null;
+  const prev = start ? btn("Earlier books", () => listPage(list, title, back, Math.max(0, start - PAGE_SIZE), about, store)) : null;
+  const storeB = store ? btn("Buy GraphicAudio books (opens their store)", () => openStore(store), STORE_NOTE) : null;
+  page("list", title, [about ? p_(about) : null, storeB, p_(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, btn("Back", back)], items[0], back);
   say(title + ". " + (about && !start ? about + " " : "") + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
 }
 
@@ -167,7 +173,7 @@ function bookPage(b, back) {
   page("book", b.t, [row([playB, started ? btn("Start over", () => { rememberPlace(s, b, 0, 0); persist(); openPlayer(b); }) : null, btn("Chapters", () => chaptersPage(b)), shelfB,
     btn(dl ? "Delete the download" : "Download to listen without internet", () => dl ? deleteDownload(b) : download(b)), marks.length ? btn("Bookmarks in this book (" + marks.length + ")", () => bookmarksPage(b)) : null, btn("Back", bookBack)]),
     el("section", { cls: "card", "aria-label": "About this book" }, bookAbout(b).map(t => p_(t))),
-    p_("Read by LibriVox volunteers. Public domain.", "source")], playB, bookBack);
+    p_(sourceLine(b), "source")], playB, bookBack);
   play("page");
   say(b.t + ", by " + b.a + ". " + lengthText(b) + "." + (started ? " You stopped in chapter " + (st.chapter + 1) + "." : "") + " " + (b.d || ""), true);
 }

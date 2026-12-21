@@ -4,13 +4,20 @@
 const { GLib } = imports.gi;
 const HERE = GLib.path_get_dirname(imports.system.programPath || imports.system.programInvocationName);
 const read = p => new TextDecoder().decode(GLib.file_get_contents(GLib.build_filenamev([HERE, p]))[1]);
-const NS = (0, eval)(["../www/sounds.js", "../www/books_data.js", "../www/bookz.js"].map(read).join("\n;\n") + "\n;({BOOKS, SHELVES, AGES, findBook, shelvesFor, booksIn, okFor, searchBooks, secondsOf, clock, spokenTime, lengthText, bookLine, bookAbout, searchUrl, parseSearch, parseChapters, bookFromMeta, newSave, fixSave, toggleShelf, onShelf, rememberPlace, addBookmark, deleteBookmark, allBookmarks, bookmarkLine, placeSpeech, nextRate, rateText, savedBook, markFinished, HELP_TEXT, SK})");
+const NS = (0, eval)(["../www/sounds.js", "../www/books_data.js", "../www/bookz.js"].map(read).join("\n;\n") + "\n;({sourceLine, BOOKS, SHELVES, AGES, findBook, shelvesFor, booksIn, okFor, searchBooks, secondsOf, clock, spokenTime, lengthText, bookLine, bookAbout, searchUrl, parseSearch, parseChapters, bookFromMeta, newSave, fixSave, toggleShelf, onShelf, rememberPlace, addBookmark, deleteBookmark, allBookmarks, bookmarkLine, placeSpeech, nextRate, rateText, savedBook, markFinished, HELP_TEXT, SK})");
 let n = 0, bad = 0;
 function ok(c, msg) { n++; if (!c) { bad++; print("FAILED: " + msg); } }
 ok(NS.BOOKS.length > 2000, "many books: " + NS.BOOKS.length);
 ok(NS.SHELVES.length === 32, "32 shelves");
 const fc = NS.SHELVES.find(s => s.id === "full-cast");
-ok(fc && fc.name === "Full-Cast Audio Dramas" && /different reader plays each character/.test(fc.about), "full-cast shelf");
+ok(fc && fc.name === "Graphic Audio Books" && /different voice for each character/.test(fc.about) && fc.store === "https://www.graphicaudio.net/", "graphic audio shelf");
+const dramas = NS.BOOKS.filter(b => b.src === "drama");
+ok(dramas.length === 3 && dramas.every(b => b.g.includes("full-cast") && /Creative Commons/.test(b.lic) && b.parts >= 70), "three free audio dramas");
+ok(NS.booksIn("full-cast").slice(0, 3).every(b => b.src === "drama"), "the dramas come first on the shelf");
+ok(/^Made by Gregg Taylor, who share it for free under the Creative Commons/.test(NS.sourceLine(NS.findBook("RedPandaAdventures"))), NS.sourceLine(NS.findBook("RedPandaAdventures")));
+ok(NS.sourceLine(NS.BOOKS.find(b => !b.src)) === "Read by LibriVox volunteers. Public domain.", "LibriVox credit");
+ok(NS.bookAbout(NS.findBook("RedPandaAdventures")).some(l => l === "An audio drama in 120 episodes, with a full cast, music and sound effects."), "drama about");
+ok(NS.okFor(NS.findBook("RedPandaAdventures"), "teens") && !NS.okFor(NS.findBook("EdictZero"), "teens"), "drama ages");
 ok(NS.booksIn("full-cast").length >= 150, "full-cast books: " + NS.booksIn("full-cast").length);
 ok(NS.booksIn("full-cast").filter(b => /dramatic reading/i.test(b.t)).length >= 100, "mostly dramatic readings");
 ok(NS.shelvesFor("adults").some(s => s.id === "full-cast"), "adults see the full-cast shelf");
