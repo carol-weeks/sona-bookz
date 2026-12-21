@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sona Bookz for phones (Android), Windows and web browsers (iPhone too).
+// Always Reading With Sona for phones (Android), Windows and web browsers (iPhone too).
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // The shelves and rules are the same files the Linux app uses (books_data.js, bookz.js).
 "use strict";
-const NAME = "Sona Bookz";
+const NAME = "Always Reading With Sona";
 const $ = id => document.getElementById(id);
 const native = window.AppNative || null;
 const KEY = "sonabookz";
@@ -422,7 +422,7 @@ function settingsPage() {
   say("Settings.", true);
 }
 function helpPage(back) {
-  page("help", "Help", [...HELP_TEXT.split("\n\n").map(t => p_(t)), p_("Sona Bookz " + VERSION + ". Free software under the GNU AGPL. Copyright 2026 Carol and Josh."), btn("Back", back)], null, back);
+  page("help", "Help", [...HELP_TEXT.split("\n\n").map(t => p_(t)), p_("Always Reading With Sona " + VERSION + ". Free software under the GNU AGPL. Copyright 2026 Carol and Josh."), btn("Back", back)], null, back);
   say(HELP_TEXT.split("\n\n")[0], true);
 }
 
