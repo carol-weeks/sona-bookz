@@ -8,7 +8,12 @@ const NS = (0, eval)(["../www/sounds.js", "../www/books_data.js", "../www/bookz.
 let n = 0, bad = 0;
 function ok(c, msg) { n++; if (!c) { bad++; print("FAILED: " + msg); } }
 ok(NS.BOOKS.length > 2000, "many books: " + NS.BOOKS.length);
-ok(NS.SHELVES.length === 31, "31 shelves");
+ok(NS.SHELVES.length === 32, "32 shelves");
+const fc = NS.SHELVES.find(s => s.id === "full-cast");
+ok(fc && fc.name === "Full-Cast Audio Dramas" && /different reader plays each character/.test(fc.about), "full-cast shelf");
+ok(NS.booksIn("full-cast").length >= 150, "full-cast books: " + NS.booksIn("full-cast").length);
+ok(NS.booksIn("full-cast").filter(b => /dramatic reading/i.test(b.t)).length >= 100, "mostly dramatic readings");
+ok(NS.shelvesFor("adults").some(s => s.id === "full-cast"), "adults see the full-cast shelf");
 const ids = new Set(); for (const b of NS.BOOKS) { ok(!ids.has(b.id), "unique " + b.id); ids.add(b.id); ok(b.t && b.a && b.g.length && ["kids", "teens", "adults"].includes(b.age), "book fields " + b.id); }
 for (const s of NS.SHELVES) ok(NS.booksIn(s.id).length >= 30, "shelf has books: " + s.name);
 for (const s of NS.SHELVES.filter(s => s.age === "kids")) ok(NS.booksIn(s.id, "kids").length >= 30, "kids shelf for kids: " + s.name);

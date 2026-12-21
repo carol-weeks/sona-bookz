@@ -3,7 +3,7 @@
 // Shared by the Linux app (GJS) and the phone, Windows and web app.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var SK = SonaSoundKit();
 var ARCHIVE = "https://archive.org";
 var SKIP_SECONDS = 30;
@@ -14,7 +14,7 @@ var PAGE_SIZE = 25;
 var HELP_TEXT = [
   "Sona Bookz is a free audiobook library for blind and sighted readers, from children to adults.",
   "The books come from LibriVox, where volunteers read books that are in the public domain. They are free and legal for everyone. Sona Bookz streams them from the Internet Archive, and you can download books to listen without the internet.",
-  "Browse: choose Kids, Teens or Adults, then a shelf, such as Mystery and Detective or Fairy Tales. Or search for a title or an author. Search all of LibriVox finds any of about 20,000 books.",
+  "Browse: choose Kids, Teens or Adults, then a shelf, such as Mystery and Detective, Fairy Tales, or Full-Cast Audio Dramas, where a different reader plays each character. Or search for a title or an author. Search all of LibriVox finds any of about 20,000 books.",
   "A book's page tells you about it. Play starts it, or goes on from where you stopped. Add to My Books keeps it on your bookshelf.",
   "The player: Play or pause, Back 30 seconds, Forward 30 seconds, Previous and Next chapter, Slower and Faster, Add a bookmark, the sleep timer, and the list of chapters.",
   "Keys in the player: Space plays or pauses. Left and Right arrows jump 30 seconds. Page Up and Page Down go to the previous or next chapter. Minus and plus (or the square brackets) change the speed. B adds a bookmark. W says where you are. S sets the sleep timer. Escape goes back.",

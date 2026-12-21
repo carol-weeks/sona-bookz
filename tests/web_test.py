@@ -126,6 +126,13 @@ with sync_playwright() as p:
     pg.fill("#q", "twenty thousand leagues")
     click(pg, "Search all of LibriVox")
     check(wait_for(pg, "document.querySelector('h1').textContent.startsWith('LibriVox:')", 40), "online search: " + status(pg))
+    # the full-cast shelf (1.1.0)
+    pg.keyboard.press("Alt+H")
+    pg.get_by_role("button", name="Adults").first.click()
+    pg.get_by_role("button", name="Full-Cast Audio Dramas").first.click()
+    check(pg.evaluate("document.querySelector('h1').textContent") == "Full-Cast Audio Dramas for adults", "full-cast shelf page")
+    check("a different reader plays each character" in pg.evaluate("document.querySelector('main p').textContent"), "full-cast description")
+    check("a different reader plays each character" in status(pg), "full-cast description spoken")
     # every button has words; every page has one h1
     check(pg.evaluate("[...document.querySelectorAll('button')].every(b => b.textContent.trim())"), "buttons have words")
     check(pg.evaluate("document.querySelectorAll('h1').length") == 1, "one heading")

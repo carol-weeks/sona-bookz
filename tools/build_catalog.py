@@ -46,6 +46,9 @@ SHELVES = [
     ("christmas", "Christmas and Holidays", "adults", ["christmas", "holiday", "holidays"]),
     ("poetry", "Poetry", "adults", ["poetry", "poems"]),
     ("plays", "Plays and Drama", "adults", ["dramatic readings", "drama", "plays", "play"]),
+    # 1.1.0: books read by a full cast, a different voice for each character, like a radio drama.
+    ("full-cast", "Full-Cast Audio Dramas", "adults",
+     'title:"dramatic reading" OR subject:"dramatic readings" OR subject:"dramatic reading" OR subject:"full cast"'),
     ("biography", "Biography and Memoir", "adults", ["biography & autobiography", "biography", "memoirs", "autobiography"]),
     ("history", "History", "adults", ["history"]),
     ("faith", "Faith and Religion", "adults", ["christianity", "religion", "bible", "spirituality"]),
@@ -55,6 +58,8 @@ SHELVES = [
     ("travel", "Travel and Exploration", "adults", ["travel & geography", "travel", "exploration"]),
     ("cooking", "Cooking and Home", "adults", ["cooking", "household", "home economics"]),
 ]
+ABOUT = {"full-cast": "Full-cast recordings: a different reader plays each character, like a play or a radio drama, "
+                     "sometimes with music and sound effects. Also called dramatic readings."}
 AGES = [("kids", "Kids"), ("teens", "Teens"), ("adults", "Adults")]
 KIDS_WORDS = ("children", "juvenile", "fairy tale", "nursery", "fables")
 
@@ -64,8 +69,11 @@ KID_QUERY = ('subject:("children\'s fiction" OR "juvenile fiction" OR children O
 
 
 def search(words, rows, kids=False):
-    terms = " OR ".join('"%s"' % w.replace('"', '') for w in words)
-    q = f"collection:librivoxaudio AND language:(eng OR English) AND subject:({terms})"
+    if isinstance(words, str):           # a whole search of its own
+        q = f"collection:librivoxaudio AND language:(eng OR English) AND ({words})"
+    else:
+        terms = " OR ".join('"%s"' % w.replace('"', '') for w in words)
+        q = f"collection:librivoxaudio AND language:(eng OR English) AND subject:({terms})"
     if kids:
         q += " AND " + KID_QUERY
     params = [("q", q), ("rows", str(rows)), ("page", "1"), ("output", "json"), ("sort[]", "downloads desc")]
@@ -117,7 +125,7 @@ def subjects(doc):
 def main():
     books = {}
     for sid, name, age, words in SHELVES:
-        docs = search(words, PER_SHELF, kids=(age == "kids"))
+        docs = search(words, 250 if sid == "full-cast" else PER_SHELF, kids=(age == "kids"))
         print(f"{name}: {len(docs)}", flush=True)
         for d in docs:
             ident = d.get("identifier")
@@ -139,7 +147,7 @@ def main():
                 b["age"] = "teens"
         time.sleep(1)
     out = sorted(books.values(), key=lambda b: -b["n"])
-    shelves = [{"id": s, "name": n, "age": a} for s, n, a, _w in SHELVES]
+    shelves = [dict({"id": s, "name": n, "age": a}, **({"about": ABOUT[s]} if s in ABOUT else {})) for s, n, a, _w in SHELVES]
     with open(OUT, "w") as f:
         f.write("// SPDX-License-Identifier: AGPL-3.0-or-later\n"
                 "// Sona Bookz shelves: LibriVox audiobooks (public domain) listed on archive.org.\n"

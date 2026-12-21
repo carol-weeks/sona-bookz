@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation {
   pname = "sona-bookz";
-  version = "1.0.0";
+  version = "1.1.0";
   src = lib.cleanSource ./.;
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
   # Soup and glib-networking fetch from the Internet Archive; GStreamer streams and plays the

@@ -44,15 +44,18 @@ function localFile(bookId, file) { return GLib.build_filenamev([BOOK_DIR, safeNa
 
 // ---- The internet (Soup) ----------------------------------------------------------------------------------
 const session = new Soup.Session({ user_agent: "SonaBookz/" + NS.VERSION, timeout: 60 });
-function fetchBytes(url, done) {
+// The Internet Archive is sometimes busy (errors 429, 500 to 504): try again, up to 3 more times.
+function fetchBytes(url, done, tries) {
+  tries = tries === undefined ? 3 : tries;
   let msg;
   try { msg = Soup.Message.new("GET", url); } catch (e) { done(null, "bad address"); return; }
+  const again = err => { if (tries > 0) GLib.timeout_add(GLib.PRIORITY_DEFAULT, (4 - tries) * 2000, () => { fetchBytes(url, done, tries - 1); return false; }); else done(null, err); };
   session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (s, res) => {
     try {
-      const bytes = s.send_and_read_finish(res);
-      if (msg.get_status() !== 200) { done(null, "error " + msg.get_status()); return; }
-      done(bytes, null);
-    } catch (e) { done(null, e.message); }
+      const bytes = s.send_and_read_finish(res), st = msg.get_status();
+      if (st === 200) { done(bytes, null); return; }
+      if (st === 429 || (st >= 500 && st <= 504)) again("error " + st); else done(null, "error " + st);
+    } catch (e) { again(e.message); }
   });
 }
 function fetchJson(url, done) { fetchBytes(url, (b, err) => { if (!b) { done(null, err); return; } try { done(JSON.parse(new TextDecoder().decode(b.get_data())), null); } catch (e) { done(null, "bad answer"); } }); }
@@ -272,20 +275,20 @@ class Win {
   // ---- shelves and lists
   shelvesPage(age) {
     const shelves = NS.shelvesFor(age);
-    const items = shelves.map(sh => { const list = NS.booksIn(sh.id, age); return this.button(this.plain(sh.name) + " (" + list.length + ")", () => this.listPage(list, sh.name + (age ? " for " + NS.ageName(age).toLowerCase() : ""), () => this.shelvesPage(age)), "", sh.name + ", " + list.length + " books"); });
+    const items = shelves.map(sh => { const list = NS.booksIn(sh.id, age); return this.button(this.plain(sh.name) + " (" + list.length + ")", () => this.listPage(list, sh.name + (age ? " for " + NS.ageName(age).toLowerCase() : ""), () => this.shelvesPage(age), 0, sh.about), sh.about || "", sh.name + ", " + list.length + " books"); });
     this.back = () => this.homePage();
     this.page("shelves", age ? NS.ageName(age) : "All shelves", [this.label(age === "kids" ? "Books for children: stories, fairy tales, animals, poems and adventures." : age === "teens" ? "Books for teens, and the children's classics too." : age === "adults" ? "Every shelf, for grown-ups." : "Every shelf, for every age."),
       ...items, this.button("_Back", () => this.homePage())], items[0]);
     this.say((age ? NS.ageName(age) + ". " : "All shelves. ") + shelves.length + " shelves. The first is " + shelves[0].name + ".", true);
   }
-  listPage(list, title, back, start) {
+  listPage(list, title, back, start, about) {
     start = start || 0; this.back = back;
     const s = this.save(), part = list.slice(start, start + NS.PAGE_SIZE);
     const items = part.map(b => { const line = NS.bookLine(b, s) + (NS.onShelf(s, b.id) ? " On My Books." : ""); return this.button(this.plain(line), () => this.bookPage(b, () => this.listPage(list, title, back, start)), "", line); });
-    const more = start + NS.PAGE_SIZE < list.length ? this.button("_More books (" + (list.length - start - NS.PAGE_SIZE) + " more)", () => this.listPage(list, title, back, start + NS.PAGE_SIZE)) : null;
-    const prev = start ? this.button("_Earlier books", () => this.listPage(list, title, back, Math.max(0, start - NS.PAGE_SIZE))) : null;
-    this.page("list", title, [this.label(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, this.button("_Back", back)], items[0]);
-    this.say(title + ". " + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
+    const more = start + NS.PAGE_SIZE < list.length ? this.button("_More books (" + (list.length - start - NS.PAGE_SIZE) + " more)", () => this.listPage(list, title, back, start + NS.PAGE_SIZE, about)) : null;
+    const prev = start ? this.button("_Earlier books", () => this.listPage(list, title, back, Math.max(0, start - NS.PAGE_SIZE), about)) : null;
+    this.page("list", title, [about ? this.label(about, "", true) : null, this.label(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, this.button("_Back", back)], items[0]);
+    this.say(title + ". " + (about && !start ? about + " " : "") + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
   }
 
   // ---- one book
@@ -314,7 +317,7 @@ class Win {
       const st = this.save().books[b.id]; done(st && st.chapters && st.chapters.length ? st.chapters : []);
     };
     fetchJson(NS.metadataUrl(b.id), (meta, err) => {
-      if (!meta) { fromDisk(); return; }
+      if (!meta) { this.netError = err; fromDisk(); return; }
       const ch = NS.parseChapters(meta);
       if (!ch.length) { fromDisk(); return; }
       this.chapterCache[b.id] = ch;
@@ -466,7 +469,7 @@ class Win {
   download(b) {
     if (this.downloading[b.id]) { this.say("This book is already downloading.", true); return; }
     this.getChapters(b, ch => {
-      if (!ch.length) { this.say("The chapters could not be found. Check the internet connection.", true); return; }
+      if (!ch.length) { this.say("The chapters could not be found. Check the internet connection." + (this.netError ? " (" + this.netError + ")" : ""), true); return; }
       const s = this.save(), st = NS.bookState(s, b); st.chapters = ch; this.persist();
       const dir = GLib.build_filenamev([BOOK_DIR, safeName(b.id)]); GLib.mkdir_with_parents(dir, 0o755);
       let next = 0, done = 0, failed = -1, told = -1, running = 0;
@@ -475,7 +478,7 @@ class Win {
       if (this.pageId === "book") this.bookPage(b, this.bookBack);
       const finish = () => {
         delete this.downloading[b.id];
-        if (failed >= 0) { this.fx.play("wrong"); this.say("The download of " + b.t + " stopped at chapter " + (failed + 1) + ". There may not be enough room, or the internet stopped. Try again later; the chapters already downloaded are kept.", true); }
+        if (failed >= 0) { this.fx.play("wrong"); this.say("The download of " + b.t + " stopped at chapter " + (failed + 1) + ". There may not be enough room, or the internet stopped. Try again later; the chapters already downloaded are kept." + (this.netError ? " (" + this.netError + ")" : ""), true); }
         else { if (s.downloads.indexOf(b.id) < 0) s.downloads.unshift(b.id); this.persist(); this.fx.play("saved"); if (this.pageId === "book" && this.book && this.book.id === b.id) this.bookPage(b, this.bookBack); this.say(b.t + " is downloaded. You can listen without the internet.", true); }
       };
       const startOne = () => {
@@ -485,7 +488,7 @@ class Win {
         running++;
         fetchBytes(c.url, (bytes, err) => {
           running--;
-          if (!bytes) failed = i;
+          if (!bytes) { failed = i; this.netError = err; }
           else { try { GLib.file_set_contents(path + ".part", bytes.get_data()); GLib.rename(path + ".part", path); done++; } catch (e) { failed = i; } }
           const pct = Math.floor(done * 10 / ch.length) * 10;     // a word every 10 percent
           if (failed < 0 && pct > told && done < ch.length) { told = pct; this.status.set_text("Downloading " + b.t + ": " + pct + " percent."); if (pct % 20 === 0) this.speaker.say("Download " + pct + " percent.", false, this.settings.rate); }
@@ -617,6 +620,8 @@ function selfTest(w) {
   const fail = msg => { print("SELFTEST FAILED " + msg); w.quit(); };
   w.useProfile(null);
   for (const [a] of NS.AGES) w.shelvesPage(a);
+  const fc = NS.shelf("full-cast"); w.listPage(NS.booksIn("full-cast"), fc.name, () => {}, 0, fc.about);
+  if (w.status.get_text().indexOf("a different reader plays each character") < 0) return fail("full-cast shelf");
   w.shelvesPage(""); const kids = NS.booksIn("kids-stories", "kids"); w.listPage(kids, "Kids", () => {}); w.listPage(kids, "Kids", () => {}, 25);
   const b = kids[0]; w.bookPage(b); w.toggleShelf(b); if (!NS.onShelf(w.save(), b.id)) return fail("shelf");
   w.myBooksPage(); w.searchPage("sherlock"); w.settingsPage(); w.helpPage(() => {}); w.bookmarksPage(null);
