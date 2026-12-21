@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Always Reading With Sona: makes every sound and the calm tune as a 24-bit, 48,000 Hz stereo
+// Book Adventures With Sona: makes every sound and the calm tune as a 24-bit, 48,000 Hz stereo
 // WAV file, in the background, so the app never has to wait.
 // Usage: gjs makesounds.js <sound folder> <www folder>
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).

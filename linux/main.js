@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Always Reading With Sona for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Book Adventures With Sona for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Free audiobooks read by people (LibriVox, public domain), for kids, teens and adults,
 // for blind and sighted readers. The shelves and rules are shared with the phone, Windows
 // and web app (in ../www).
@@ -13,7 +13,7 @@ let Gst = null;
 try { imports.gi.versions.Gst = "1.0"; Gst = imports.gi.Gst; Gst.init(null); } catch (e) { Gst = null; }
 
 const APP_ID = "org.sona.Bookz";
-const NAME = "Always Reading With Sona";
+const NAME = "Book Adventures With Sona";
 const HERE = GLib.path_get_dirname(System.programPath || System.programInvocationName);
 const WWW = GLib.getenv("SONA_BOOKZ_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("SONA_BOOKZ_SILENT");      // tests: no speech, no sound effects

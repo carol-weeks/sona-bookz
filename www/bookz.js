@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Always Reading With Sona: the shelves, finding books, chapters, places and bookmarks.
+// Book Adventures With Sona: the shelves, finding books, chapters, places and bookmarks.
 // Shared by the Linux app (GJS) and the phone, Windows and web app.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
@@ -12,14 +12,14 @@ var SLEEP_CHOICES = [[0, "Off"], [15, "15 minutes"], [30, "30 minutes"], [45, "4
 var PAGE_SIZE = 25;
 
 var HELP_TEXT = [
-  "Always Reading With Sona is a free audiobook library for blind and sighted readers, from children to adults.",
-  "The books come from LibriVox, where volunteers read books that are in the public domain. They are free and legal for everyone. Always Reading With Sona streams them from the Internet Archive, and you can download books to listen without the internet.",
+  "Book Adventures With Sona is a free audiobook library for blind and sighted readers, from children to adults.",
+  "The books come from LibriVox, where volunteers read books that are in the public domain. They are free and legal for everyone. Book Adventures With Sona streams them from the Internet Archive, and you can download books to listen without the internet.",
   "Browse: choose Kids, Teens or Adults, then a shelf, such as Mystery and Detective, Fairy Tales, or Full-Cast Audio Dramas, where a different reader plays each character. Or search for a title or an author. Search all of LibriVox finds any of about 20,000 books.",
   "A book's page tells you about it. Play starts it, or goes on from where you stopped. Add to My Books keeps it on your bookshelf.",
   "The player: Play or pause, Back 30 seconds, Forward 30 seconds, Previous and Next chapter, Slower and Faster, Add a bookmark, the sleep timer, and the list of chapters.",
   "Keys in the player: Space plays or pauses. Left and Right arrows jump 30 seconds. Page Up and Page Down go to the previous or next chapter. Minus and plus (or the square brackets) change the speed. B adds a bookmark. W says where you are. S sets the sleep timer. Escape goes back.",
   "Keys everywhere: Alt+H goes home, Alt+P opens the player, Alt+M opens My Books, Alt+F finds a book. F1 is help.",
-  "Always Reading With Sona remembers your place in every book, for each person. Your bookmarks and bookshelf are saved for you too.",
+  "Book Adventures With Sona remembers your place in every book, for each person. Your bookmarks and bookshelf are saved for you too.",
   "Settings: the app's voice and its speed, sounds, large text and high contrast."
 ].join("\n\n");
 

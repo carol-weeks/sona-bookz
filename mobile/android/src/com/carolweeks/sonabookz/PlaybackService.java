@@ -1,5 +1,5 @@
 /*
- * Always Reading With Sona for Android: tells Android a book is playing (a "media playback" foreground
+ * Book Adventures With Sona for Android: tells Android a book is playing (a "media playback" foreground
  * service with a Now playing notification), so the phone keeps the book going with the
  * screen off or while you use other apps. The book itself plays in the app's WebView.
  * Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.
@@ -91,7 +91,7 @@ public class PlaybackService extends Service {
         Notification.Action act = new Notification.Action.Builder(null, playing ? "Pause" : "Play", toggle).build();
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
-                .setContentTitle((playing ? "Playing: " : "Paused: ") + (title == null ? "Always Reading With Sona" : title))
+                .setContentTitle((playing ? "Playing: " : "Paused: ") + (title == null ? "Book Adventures With Sona" : title))
                 .setContentText(detail == null ? "" : detail)
                 .setContentIntent(show)
                 .addAction(act)

@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: AGPL-3.0-or-later
 Unicode true
 !include "MUI2.nsh"
-Name "Always Reading With Sona"
+Name "Book Adventures With Sona"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Sona Bookz"
 RequestExecutionLevel user
@@ -21,15 +21,15 @@ Section
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   Delete "$SMPROGRAMS\Sona Bookz.lnk"
   Delete "$DESKTOP\Sona Bookz.lnk"
-  CreateShortcut "$SMPROGRAMS\Always Reading With Sona.lnk" "$INSTDIR\SonaBookz.exe" "" "$INSTDIR\resources\app\icon.ico"
-  CreateShortcut "$DESKTOP\Always Reading With Sona.lnk" "$INSTDIR\SonaBookz.exe" "" "$INSTDIR\resources\app\icon.ico"
-  WriteRegStr HKCU "${UKEY}" "DisplayName" "Always Reading With Sona"
+  CreateShortcut "$SMPROGRAMS\Book Adventures With Sona.lnk" "$INSTDIR\SonaBookz.exe" "" "$INSTDIR\resources\app\icon.ico"
+  CreateShortcut "$DESKTOP\Book Adventures With Sona.lnk" "$INSTDIR\SonaBookz.exe" "" "$INSTDIR\resources\app\icon.ico"
+  WriteRegStr HKCU "${UKEY}" "DisplayName" "Book Adventures With Sona"
   WriteRegStr HKCU "${UKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
-  Delete "$SMPROGRAMS\Always Reading With Sona.lnk"
-  Delete "$DESKTOP\Always Reading With Sona.lnk"
+  Delete "$SMPROGRAMS\Book Adventures With Sona.lnk"
+  Delete "$DESKTOP\Book Adventures With Sona.lnk"
   RMDir /r "$LOCALAPPDATA\Programs\Sona Bookz"
   DeleteRegKey HKCU "${UKEY}"
 SectionEnd

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Always Reading With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Book Adventures With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 { lib, stdenv, gjs, gtk3, gobject-introspection, wrapGAppsHook3, gst_all_1, at-spi2-core
 , gsettings-desktop-schemas, libsoup_3, glib-networking, python3, espeak-ng, procps }:
 
@@ -36,7 +36,7 @@ stdenv.mkDerivation {
     gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ python3 espeak-ng procps gjs ]})
   '';
   meta = {
-    description = "Always Reading With Sona: free audiobooks for blind and sighted readers, kids to adults";
+    description = "Book Adventures With Sona: free audiobooks for blind and sighted readers, kids to adults";
     license = lib.licenses.agpl3Plus;
     mainProgram = "sona-bookz";
     platforms = lib.platforms.linux;
