@@ -3,7 +3,7 @@
 // Shared by the Linux app (GJS) and the phone, Windows and web app.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.1.0";
+var VERSION = "1.1.1";
 var SK = SonaSoundKit();
 var ARCHIVE = "https://archive.org";
 var SKIP_SECONDS = 30;
