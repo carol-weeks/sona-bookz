@@ -138,19 +138,19 @@ function homePage(greet) {
 let listState = null;
 function shelvesPage(age) {
   const shelves = shelvesFor(age);
-  const items = shelves.map(sh => btn(sh.name + " (" + booksIn(sh.id, age).length + ")", () => listPage(booksIn(sh.id, age), sh.name + (age ? " for " + ageName(age).toLowerCase() : ""), () => shelvesPage(age))));
+  const items = shelves.map(sh => btn(sh.name + " (" + booksIn(sh.id, age).length + ")", () => listPage(booksIn(sh.id, age), sh.name + (age ? " for " + ageName(age).toLowerCase() : ""), () => shelvesPage(age), 0, sh.about), sh.about));
   page("shelves", age ? ageName(age) : "All shelves", [p_(age === "kids" ? "Books for children: stories, fairy tales, animals, poems and adventures." : age === "teens" ? "Books for teens, and the children's classics too." : age === "adults" ? "Every shelf, for grown-ups." : "Every shelf, for every age."),
     ...items, btn("Back", () => homePage())], items[0], () => homePage());
   say((age ? ageName(age) + ". " : "All shelves. ") + shelves.length + " shelves. The first is " + shelves[0].name + ".", true);
 }
-function listPage(list, title, back, start) {
+function listPage(list, title, back, start, about) {
   start = start || 0; listState = [list, title, back, start];
   const s = save(), part = list.slice(start, start + PAGE_SIZE);
   const items = part.map(b => btn(bookLine(b, s) + (onShelf(s, b.id) ? " On My Books." : ""), () => bookPage(b, () => listPage(list, title, back, start))));
-  const more = start + PAGE_SIZE < list.length ? btn("More books (" + (list.length - start - PAGE_SIZE) + " more)", () => listPage(list, title, back, start + PAGE_SIZE)) : null;
-  const prev = start ? btn("Earlier books", () => listPage(list, title, back, Math.max(0, start - PAGE_SIZE))) : null;
-  page("list", title, [p_(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, btn("Back", back)], items[0], back);
-  say(title + ". " + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
+  const more = start + PAGE_SIZE < list.length ? btn("More books (" + (list.length - start - PAGE_SIZE) + " more)", () => listPage(list, title, back, start + PAGE_SIZE, about)) : null;
+  const prev = start ? btn("Earlier books", () => listPage(list, title, back, Math.max(0, start - PAGE_SIZE), about)) : null;
+  page("list", title, [about ? p_(about) : null, p_(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, btn("Back", back)], items[0], back);
+  say(title + ". " + (about && !start ? about + " " : "") + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
 }
 
 // ---- One book ---------------------------------------------------------------------------------------------
@@ -171,11 +171,21 @@ function bookPage(b, back) {
   say(b.t + ", by " + b.a + ". " + lengthText(b) + "." + (started ? " You stopped in chapter " + (st.chapter + 1) + "." : "") + " " + (b.d || ""), true);
 }
 const chapterCache = {};
+// The Internet Archive is sometimes busy (errors 429, 500 to 504): try again, up to 3 more times.
+async function fetchRetry(url, tries) {
+  tries = tries === undefined ? 3 : tries;
+  try {
+    const r = await fetch(url);
+    if (r.ok || tries <= 0 || !(r.status === 429 || (r.status >= 500 && r.status <= 504))) return r;
+  } catch (e) { if (tries <= 0) throw e; }
+  await new Promise(res => setTimeout(res, (4 - tries) * 2000));
+  return fetchRetry(url, tries - 1);
+}
 async function getChapters(b) {
   if (chapterCache[b.id]) return chapterCache[b.id];
   const s = save();
   try {
-    const r = await fetch(metadataUrl(b.id)); const meta = await r.json();
+    const r = await fetchRetry(metadataUrl(b.id)); const meta = await r.json();
     const ch = parseChapters(meta);
     if (ch.length) { chapterCache[b.id] = ch; const st = s.books[b.id]; if (st) st.chapters = ch; return ch; }
   } catch (e) { /* offline: use the copy saved with a download */ }
@@ -336,7 +346,7 @@ async function download(b) {
   const worker = async () => {
     while (next < ch.length && failed < 0) {
       const i = next++;
-      try { if (!(await cache.match(ch[i].url))) await cache.add(ch[i].url); }
+      try { if (!(await cache.match(ch[i].url))) { const r = await fetchRetry(ch[i].url); if (!r.ok) throw new Error("error " + r.status); await cache.put(ch[i].url, r); } }
       catch (e) { failed = i; return; }
       done++;
       const pct = Math.floor(done * 10 / ch.length) * 10;      // a word every 10 percent
@@ -391,7 +401,7 @@ function searchPage(q) {
 async function onlineSearch(q) {
   say("Searching all of LibriVox for " + q + "...", true);
   try {
-    const res = parseSearch(await (await fetch(searchUrl(q))).json());
+    const res = parseSearch(await (await fetchRetry(searchUrl(q))).json());
     if (!res.books.length) { play("wrong"); say("Nothing found for " + q + ". Try other words.", true); return; }
     listPage(res.books, "LibriVox: " + q, () => searchPage(q));
   } catch (e) { play("wrong"); say("The search did not work. Check the internet connection and try again.", true); }
