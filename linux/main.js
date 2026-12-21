@@ -20,7 +20,7 @@ const SILENT = !!GLib.getenv("SONA_BOOKZ_SILENT");      // tests: no speech, no 
 const FAKESINK = !!GLib.getenv("SONA_BOOKZ_FAKESINK");  // tests: books play into nothing
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
 const NS = (0, eval)(["sounds.js", "books_data.js", "bookz.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
-  "\n;({ VERSION, SK, BOOKS, SHELVES, AGES, SKIP_SECONDS, SLEEP_CHOICES, PAGE_SIZE, HELP_TEXT, findBook, shelf, ageName, shelvesFor, booksIn, okFor, searchBooks, secondsOf, clock, spokenTime, lengthText, bookLine, bookAbout, searchUrl, parseSearch, metadataUrl, parseChapters, newSave, fixSave, bookState, savedBook, onShelf, toggleShelf, rememberPlace, markFinished, addBookmark, deleteBookmark, bookmarkLine, allBookmarks, placeSpeech, nextRate, rateText })");
+  "\n;({ VERSION, SK, sourceLine, STORE_NOTE, BOOKS, SHELVES, AGES, SKIP_SECONDS, SLEEP_CHOICES, PAGE_SIZE, HELP_TEXT, findBook, shelf, ageName, shelvesFor, booksIn, okFor, searchBooks, secondsOf, clock, spokenTime, lengthText, bookLine, bookAbout, searchUrl, parseSearch, metadataUrl, parseChapters, newSave, fixSave, bookState, savedBook, onShelf, toggleShelf, rememberPlace, markFinished, addBookmark, deleteBookmark, bookmarkLine, allBookmarks, placeSpeech, nextRate, rateText })");
 
 // ---- Settings, people and folders ------------------------------------------------------------------
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sona-bookz"]);
@@ -275,19 +275,24 @@ class Win {
   // ---- shelves and lists
   shelvesPage(age) {
     const shelves = NS.shelvesFor(age);
-    const items = shelves.map(sh => { const list = NS.booksIn(sh.id, age); return this.button(this.plain(sh.name) + " (" + list.length + ")", () => this.listPage(list, sh.name + (age ? " for " + NS.ageName(age).toLowerCase() : ""), () => this.shelvesPage(age), 0, sh.about), sh.about || "", sh.name + ", " + list.length + " books"); });
+    const items = shelves.map(sh => { const list = NS.booksIn(sh.id, age); return this.button(this.plain(sh.name) + " (" + list.length + ")", () => this.listPage(list, sh.name + (age ? " for " + NS.ageName(age).toLowerCase() : ""), () => this.shelvesPage(age), 0, sh.about, sh.store), sh.about || "", sh.name + ", " + list.length + " books"); });
     this.back = () => this.homePage();
     this.page("shelves", age ? NS.ageName(age) : "All shelves", [this.label(age === "kids" ? "Books for children: stories, fairy tales, animals, poems and adventures." : age === "teens" ? "Books for teens, and the children's classics too." : age === "adults" ? "Every shelf, for grown-ups." : "Every shelf, for every age."),
       ...items, this.button("_Back", () => this.homePage())], items[0]);
     this.say((age ? NS.ageName(age) + ". " : "All shelves. ") + shelves.length + " shelves. The first is " + shelves[0].name + ".", true);
   }
-  listPage(list, title, back, start, about) {
+  openStore(url) {
+    this.say(NS.STORE_NOTE, true);
+    try { Gtk.show_uri_on_window(this.win, url, Gdk.CURRENT_TIME); } catch (e) { this.say("The web browser could not open. The store is at " + url + ".", true); }
+  }
+  listPage(list, title, back, start, about, store) {
     start = start || 0; this.back = back;
     const s = this.save(), part = list.slice(start, start + NS.PAGE_SIZE);
     const items = part.map(b => { const line = NS.bookLine(b, s) + (NS.onShelf(s, b.id) ? " On My Books." : ""); return this.button(this.plain(line), () => this.bookPage(b, () => this.listPage(list, title, back, start)), "", line); });
-    const more = start + NS.PAGE_SIZE < list.length ? this.button("_More books (" + (list.length - start - NS.PAGE_SIZE) + " more)", () => this.listPage(list, title, back, start + NS.PAGE_SIZE, about)) : null;
-    const prev = start ? this.button("_Earlier books", () => this.listPage(list, title, back, Math.max(0, start - NS.PAGE_SIZE), about)) : null;
-    this.page("list", title, [about ? this.label(about, "", true) : null, this.label(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, this.button("_Back", back)], items[0]);
+    const more = start + NS.PAGE_SIZE < list.length ? this.button("_More books (" + (list.length - start - NS.PAGE_SIZE) + " more)", () => this.listPage(list, title, back, start + NS.PAGE_SIZE, about, store)) : null;
+    const prev = start ? this.button("_Earlier books", () => this.listPage(list, title, back, Math.max(0, start - NS.PAGE_SIZE), about, store)) : null;
+    const storeB = store ? this.button("Buy _GraphicAudio books (opens their store)", () => this.openStore(store), NS.STORE_NOTE) : null;
+    this.page("list", title, [about ? this.label(about, "", true) : null, storeB, this.label(list.length ? "Books " + (start + 1) + " to " + (start + part.length) + " of " + list.length + ", most listened to first." : "No books here."), ...items, more, prev, this.button("_Back", back)], items[0]);
     this.say(title + ". " + (about && !start ? about + " " : "") + (list.length ? (start ? "Books " + (start + 1) + " to " + (start + part.length) + "." : list.length + " books. The first is " + list[0].t + ".") : "No books here."), true);
   }
 
@@ -300,7 +305,7 @@ class Win {
     const dl = s.downloads.indexOf(b.id) >= 0;
     const card = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 6 }); card.get_style_context().add_class("card");
     for (const t of NS.bookAbout(b)) card.pack_start(this.label(t, "", true), false, false, 0);
-    card.pack_start(this.label("Read by LibriVox volunteers. Public domain.", "", true), false, false, 0);
+    card.pack_start(this.label(NS.sourceLine(b), "", true), false, false, 0);
     this.page("book", b.t, [this.row([playB, started ? this.button("_Start over", () => { NS.rememberPlace(s, b, 0, 0); this.persist(); this.openPlayer(b, 0, 0); }) : null,
       this.button("C_hapters", () => this.chaptersPage(b)), this.button(NS.onShelf(s, b.id) ? "_Remove from My Books" : "_Add to My Books", () => this.toggleShelf(b)),
       this.button(this.downloading[b.id] ? "Downloading..." : dl ? "_Delete the download" : "_Download to listen without internet", () => dl ? this.deleteDownload(b) : this.download(b)),
@@ -621,7 +626,8 @@ function selfTest(w) {
   w.useProfile(null);
   for (const [a] of NS.AGES) w.shelvesPage(a);
   const fc = NS.shelf("full-cast"); w.listPage(NS.booksIn("full-cast"), fc.name, () => {}, 0, fc.about);
-  if (w.status.get_text().indexOf("a different reader plays each character") < 0) return fail("full-cast shelf");
+  if (w.status.get_text().indexOf("a different voice for each character") < 0) return fail("graphic audio shelf");
+  w.bookPage(NS.findBook("RedPandaAdventures"));
   w.shelvesPage(""); const kids = NS.booksIn("kids-stories", "kids"); w.listPage(kids, "Kids", () => {}); w.listPage(kids, "Kids", () => {}, 25);
   const b = kids[0]; w.bookPage(b); w.toggleShelf(b); if (!NS.onShelf(w.save(), b.id)) return fail("shelf");
   w.myBooksPage(); w.searchPage("sherlock"); w.settingsPage(); w.helpPage(() => {}); w.bookmarksPage(null);

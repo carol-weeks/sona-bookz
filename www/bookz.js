@@ -14,7 +14,7 @@ var PAGE_SIZE = 25;
 var HELP_TEXT = [
   "Book Adventures With Sona is a free audiobook library for blind and sighted readers, from children to adults.",
   "The books come from LibriVox, where volunteers read books that are in the public domain. They are free and legal for everyone. Book Adventures With Sona streams them from the Internet Archive, and you can download books to listen without the internet.",
-  "Browse: choose Kids, Teens or Adults, then a shelf, such as Mystery and Detective, Fairy Tales, or Full-Cast Audio Dramas, where a different reader plays each character. Or search for a title or an author. Search all of LibriVox finds any of about 20,000 books.",
+  "Browse: choose Kids, Teens or Adults, then a shelf, such as Mystery and Detective, Fairy Tales, or Graphic Audio Books, with a full cast, music and sound effects. That shelf also has a button that opens the GraphicAudio store, where their own books are sold. Or search for a title or an author. Search all of LibriVox finds any of about 20,000 books.",
   "A book's page tells you about it. Play starts it, or goes on from where you stopped. Add to My Books keeps it on your bookshelf.",
   "The player: Play or pause, Back 30 seconds, Forward 30 seconds, Previous and Next chapter, Slower and Faster, Add a bookmark, the sleep timer, and the list of chapters.",
   "Keys in the player: Space plays or pauses. Left and Right arrows jump 30 seconds. Page Up and Page Down go to the previous or next chapter. Minus and plus (or the square brackets) change the speed. B adds a bookmark. W says where you are. S sets the sleep timer. Escape goes back.",
@@ -78,6 +78,12 @@ function spokenTime(secs) {
 function lengthText(b) { var s = secondsOf(b.r); return s ? spokenTime(Math.round(s / 60) * 60) : "length not known"; }
 
 // ---- Words about a book -------------------------------------------------------------------------
+// Who made the recording, and why it is free.
+function sourceLine(b) {
+  if (b.src === "drama") return "Made by " + b.a + ", who share it for free under the " + b.lic + " license: free to listen to and share, not to sell or change.";
+  return "Read by LibriVox volunteers. Public domain.";
+}
+var STORE_NOTE = "This opens the GraphicAudio store in your web browser. Their books are sold there, not in this app.";
 function shelfNames(b) { return (b.g || []).map(function (g) { var s = shelf(g); return s ? s.name : ""; }).filter(Boolean); }
 function bookLine(b, save) {
   var st = save && save.books[b.id];
@@ -89,7 +95,8 @@ function bookAbout(b) {
   out.push("Length: " + lengthText(b) + ".");
   out.push("For: " + ageName(b.age) + (b.age === "adults" ? "" : " and up") + ".");
   var sh = shelfNames(b); if (sh.length) out.push("Shelves: " + sh.join(", ") + ".");
-  if (b.y) out.push("Recorded for LibriVox in " + b.y + ".");
+  if (b.src === "drama") out.push("An audio drama in " + b.parts + " episodes, with a full cast, music and sound effects.");
+  else if (b.y) out.push("Recorded for LibriVox in " + b.y + ".");
   if (b.d) out.push(b.d);
   return out;
 }

@@ -47,7 +47,7 @@ SHELVES = [
     ("poetry", "Poetry", "adults", ["poetry", "poems"]),
     ("plays", "Plays and Drama", "adults", ["dramatic readings", "drama", "plays", "play"]),
     # 1.1.0: books read by a full cast, a different voice for each character, like a radio drama.
-    ("full-cast", "Full-Cast Audio Dramas", "adults",
+    ("full-cast", "Graphic Audio Books", "adults",
      'title:"dramatic reading" OR subject:"dramatic readings" OR subject:"dramatic reading" OR subject:"full cast"'),
     ("biography", "Biography and Memoir", "adults", ["biography & autobiography", "biography", "memoirs", "autobiography"]),
     ("history", "History", "adults", ["history"]),
@@ -58,8 +58,14 @@ SHELVES = [
     ("travel", "Travel and Exploration", "adults", ["travel & geography", "travel", "exploration"]),
     ("cooking", "Cooking and Home", "adults", ["cooking", "household", "home economics"]),
 ]
-ABOUT = {"full-cast": "Full-cast recordings: a different reader plays each character, like a play or a radio drama, "
-                     "sometimes with music and sound effects. Also called dramatic readings."}
+ABOUT = {"full-cast": "Graphic audio books: a full cast, with a different voice for each character, often with music "
+                     "and sound effects, like a radio drama. Free full-cast LibriVox books, and audio dramas their "
+                     "makers share for free. GraphicAudio's own books are sold in their store; the button below opens it."}
+STORE = {"full-cast": "https://www.graphicaudio.net/"}
+# 1.2.0: full-cast audio dramas, with music and sound effects, that their makers share for free under a
+# Creative Commons license (picked by hand: uploaders' license marks are not always right).
+DRAMAS = [("RedPandaAdventures", "teens"), ("BlackJackJustice", "adults"), ("EdictZero", "adults")]
+LICENSES = {"by-nc-nd/3.0": "Creative Commons Attribution-NonCommercial-NoDerivs 3.0"}
 AGES = [("kids", "Kids"), ("teens", "Teens"), ("adults", "Adults")]
 KIDS_WORDS = ("children", "juvenile", "fairy tale", "nursery", "fables")
 
@@ -89,6 +95,18 @@ def search(words, rows, kids=False):
             print("  retry:", e)
             time.sleep(5 * (attempt + 1))
     return []
+
+
+def get_json(url):
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "SonaBookz-catalog/1.0"})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            print("  retry:", e)
+            time.sleep(5 * (attempt + 1))
+    raise SystemExit("could not fetch " + url)
 
 
 def text_of(v):
@@ -146,8 +164,22 @@ def main():
             if age == "teens" and b["age"] == "adults":
                 b["age"] = "teens"
         time.sleep(1)
+    for ident, age in DRAMAS:
+        meta = get_json(f"https://archive.org/metadata/{ident}")
+        m = meta["metadata"]
+        mp3 = [f for f in meta["files"] if f["name"].lower().endswith(".mp3")]
+        secs = sum(float(f.get("length") or 0) for f in mp3)
+        lic = next((v for k, v in LICENSES.items() if k in m.get("licenseurl", "")), None)
+        assert lic, (ident, m.get("licenseurl"))
+        books[ident] = {"id": ident, "t": clean_title(text_of(m["title"])).replace(" - The Complete Series", ""),
+                        "a": text_of(m.get("creator")), "r": "%d:%02d:00" % (secs // 3600, secs % 3600 // 60),
+                        "d": short(m.get("description")), "y": text_of(m.get("date") or m.get("publicdate"))[:4],
+                        "n": 10 ** 7, "g": ["full-cast"], "age": age, "src": "drama", "lic": lic,
+                        "licurl": m["licenseurl"], "parts": len(mp3)}
+        print(f"  drama {ident}: {len(mp3)} episodes")
     out = sorted(books.values(), key=lambda b: -b["n"])
-    shelves = [dict({"id": s, "name": n, "age": a}, **({"about": ABOUT[s]} if s in ABOUT else {})) for s, n, a, _w in SHELVES]
+    shelves = [dict({"id": s, "name": n, "age": a}, **({"about": ABOUT[s]} if s in ABOUT else {}),
+                    **({"store": STORE[s]} if s in STORE else {})) for s, n, a, _w in SHELVES]
     with open(OUT, "w") as f:
         f.write("// SPDX-License-Identifier: AGPL-3.0-or-later\n"
                 "// Book Adventures With Sona shelves: LibriVox audiobooks (public domain) listed on archive.org.\n"
