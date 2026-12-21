@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sona Bookz
+Comment=Free audiobooks read by people, for kids, teens and adults. For blind and sighted readers.
+Exec=sona-bookz
+Icon=org.sona.Bookz
+Terminal=false
+Categories=AudioVideo;Audio;Education;
+Keywords=audiobook;books;library;listen;reading;accessible;LibriVox;

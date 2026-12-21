@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Sona Bookz icon: an open book with sound waves. Original. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0. -->
+  <rect width="256" height="256" rx="48" fill="#2e5aac"/>
+  <path d="M40 78 Q84 60 124 80 V196 Q84 176 40 194 Z" fill="#fff"/>
+  <path d="M216 78 Q172 60 132 80 V196 Q172 176 216 194 Z" fill="#f3f6ff"/>
+  <path d="M60 104 Q84 96 108 106 M60 128 Q84 120 108 130 M60 152 Q84 144 108 154" stroke="#2e5aac" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M158 112 Q172 136 158 160" stroke="#f5a524" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M178 98 Q202 136 178 174" stroke="#f5a524" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="146" cy="136" r="9" fill="#f5a524"/>
+</svg>
