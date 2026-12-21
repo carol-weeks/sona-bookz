@@ -1,13 +1,15 @@
 /*
  * Sona Bookz for Android. Shows the app (assets/www) in a WebView and connects it
- * to Android: TalkBack announcements, the phone's text-to-speech voice, keeping the screen
- * on, and the Back button.
+ * to Android: TalkBack announcements, the phone's text-to-speech voice, the Back button,
+ * and the Now playing notification that keeps a book going in the background (PlaybackService).
  * Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.
  */
 package com.carolweeks.sonabookz;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.WindowManager;
@@ -30,6 +32,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private static final String START = "https://" + HOST + "/www/index.html";
 
     private WebView web;
+    private volatile boolean bookPlaying = false;
+    private boolean askedNotify = false;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
 
@@ -87,7 +91,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Play or Pause pressed in the Now playing notification.
+        if (intent != null && PlaybackService.ACTION_TOGGLE.equals(intent.getAction())) {
+            web.evaluateJavascript("window.appToggle && appToggle()", null);
+            moveTaskToBack(true);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        PlaybackService.update(this, false, null, null, true);
         if (tts != null) tts.shutdown();
         web.destroy();
         super.onDestroy();
@@ -98,7 +113,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     public void onBackPressed() {
         // Let the app go back first.
         web.evaluateJavascript("window.appBack ? appBack() : false", value -> {
-            if (!"true".equals(value)) finish();
+            if ("true".equals(value)) return;
+            // A book is playing: keep it going and just leave the app, like a music app.
+            if (bookPlaying) moveTaskToBack(true); else finish();
         });
     }
 
@@ -205,6 +222,27 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         @JavascriptInterface
         public void stop() {
             if (ttsReady) tts.stop();
+        }
+
+        /** The book started or stopped: show it in the Now playing notification and keep it going. */
+        @JavascriptInterface
+        public void playing(final boolean on, final String title, final String detail) {
+            bookPlaying = on;
+            runOnUiThread(() -> {
+                if (on && Build.VERSION.SDK_INT >= 33 && !askedNotify
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    askedNotify = true;
+                    requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 7);
+                }
+                PlaybackService.update(MainActivity.this, on, title, detail, false);
+            });
+        }
+
+        /** No book is open any more: take the notification away. */
+        @JavascriptInterface
+        public void stopped() {
+            bookPlaying = false;
+            runOnUiThread(() -> PlaybackService.update(MainActivity.this, false, null, null, true));
         }
 
         /** Have TalkBack read a message right away. */
