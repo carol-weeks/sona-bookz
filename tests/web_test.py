@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Always Reading With Sona web app in a hidden browser (Brave, muted), with real books from the Internet Archive.
+"""Book Adventures With Sona web app in a hidden browser (Brave, muted), with real books from the Internet Archive.
 Run: tests/web_test.sh   (private home, no display)
 
-Always Reading With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later."""
+Book Adventures With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later."""
 import functools
 import http.server
 import os
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     click(pg, "New person")
     pg.fill("#nm", "Amy")
     click(pg, "Make my profile")
-    check(pg.evaluate("document.querySelector('h1').textContent") == "Amy's Always Reading With Sona", "home title")
+    check(pg.evaluate("document.querySelector('h1').textContent") == "Amy's Book Adventures With Sona", "home title")
     # kids shelves -> first shelf -> first book
     pg.get_by_role("button", name="Kids").first.click()
     check(pg.evaluate("document.querySelector('h1').textContent") == "Kids", "kids page")

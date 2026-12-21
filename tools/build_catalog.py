@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build www/books_data.js: the Always Reading With Sona shelves, from LibriVox audiobooks on archive.org.
+"""Build www/books_data.js: the Book Adventures With Sona shelves, from LibriVox audiobooks on archive.org.
 
     python3 tools/build_catalog.py
 
@@ -7,7 +7,7 @@ LibriVox recordings are in the public domain. For each shelf, the most listened-
 English LibriVox books whose subjects match are kept. Chapters are fetched when a book
 is opened, so the catalog stays small.
 
-Always Reading With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later.
+Book Adventures With Sona. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later.
 """
 import html
 import json
@@ -150,7 +150,7 @@ def main():
     shelves = [dict({"id": s, "name": n, "age": a}, **({"about": ABOUT[s]} if s in ABOUT else {})) for s, n, a, _w in SHELVES]
     with open(OUT, "w") as f:
         f.write("// SPDX-License-Identifier: AGPL-3.0-or-later\n"
-                "// Always Reading With Sona shelves: LibriVox audiobooks (public domain) listed on archive.org.\n"
+                "// Book Adventures With Sona shelves: LibriVox audiobooks (public domain) listed on archive.org.\n"
                 "// Made by tools/build_catalog.py on " + time.strftime("%Y-%m-%d") + ". Do not edit by hand.\n")
         f.write("var SHELVES = " + json.dumps(shelves, separators=(",", ":")) + ";\n")
         f.write("var AGES = " + json.dumps(AGES, separators=(",", ":")) + ";\n")

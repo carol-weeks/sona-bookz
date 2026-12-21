@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Always Reading With Sona for Linux: build and install it for your user. No root needed.
+# Book Adventures With Sona for Linux: build and install it for your user. No root needed.
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
 #
 # From a copy of the source:   bash scripts/build-linux.sh
@@ -32,7 +32,7 @@ if [ -f "$HERE/../www/bookz.js" ]; then
 else
   WORK=$(mktemp -d "${TMPDIR:-/tmp}/sona-bookz-build.XXXXXX")
   trap 'rm -rf "$WORK"' EXIT
-  say "Downloading Always Reading With Sona from GitHub (less than 1 MB; it makes its own sounds)."
+  say "Downloading Book Adventures With Sona from GitHub (less than 1 MB; it makes its own sounds)."
   curl -fsSL --retry 3 "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar xz -C "$WORK"
   SRC=$(echo "$WORK"/*/); SRC=${SRC%/}
 fi
@@ -47,7 +47,7 @@ if command -v nix-build >/dev/null && [ -z "${SONA_BOOKZ_NO_NIX:-}" ]; then
   else
     nix-env -i "$OUT" >/dev/null
   fi
-  say "Installed. Open Always Reading With Sona from the applications menu, or run: $APP"
+  say "Installed. Open Book Adventures With Sona from the applications menu, or run: $APP"
   exit 0
 fi
 
@@ -83,5 +83,5 @@ chmod +x "$BIN/$APP"
 cp "$SRC/data/org.sona.Bookz.svg" "$DATA/icons/hicolor/scalable/apps/"
 sed "s|^Exec=.*|Exec=$BIN/$APP|" "$SRC/data/org.sona.Bookz.desktop" > "$DATA/applications/org.sona.Bookz.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null || true
-say "Installed. Open Always Reading With Sona from the applications menu, or run: $BIN/$APP"
+say "Installed. Open Book Adventures With Sona from the applications menu, or run: $BIN/$APP"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "Note: $BIN is not on your PATH, so use the full path above or the menu." ;; esac
