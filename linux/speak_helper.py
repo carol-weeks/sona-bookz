@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Sona Bookz: speaks for the Linux app, with the voice chosen for all
+# Always Reading With Sona: speaks for the Linux app, with the voice chosen for all
 # your apps (app_voices.py: Speech Dispatcher, or eSpeak NG).
 # It reads lines on standard input:
 #   SAY <rate> <0 or 1 for urgent> <pitch> <text>   speak (urgent stops what is said;
