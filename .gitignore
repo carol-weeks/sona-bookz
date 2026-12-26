@@ -4,3 +4,4 @@ mobile/android/build/
 mobile/android/release.keystore*
 windows/build/
 windows/cache/
+dist/

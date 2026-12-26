@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Starts Book Adventures With Sona from this folder (the Linux download from GitHub).
+# If GJS, GTK 3 or GStreamer is missing, it first runs scripts/build-linux.sh,
+# which installs what is needed and adds Book Adventures With Sona to the menu.
+HERE=$(cd "$(dirname "$0")" && pwd)
+ready() {
+  command -v gjs >/dev/null 2>&1 &&
+    gjs -c 'imports.gi.versions.Gtk = "3.0"; imports.gi.Gtk; imports.gi.versions.Gst = "1.0"; imports.gi.Gst;' >/dev/null 2>&1
+}
+if ready; then exec gjs "$HERE/linux/main.js" "$@"; fi
+if [ -z "${SONA_STARTER_RAN:-}" ]; then
+  SONA_STARTER_RAN=1; export SONA_STARTER_RAN
+  echo "Book Adventures With Sona needs a few things first. Running the Linux installer."
+  bash "$HERE/scripts/build-linux.sh" || exit 1
+  for c in "$HOME/.local/bin/sona-bookz" "$HOME/.nix-profile/bin/sona-bookz"; do
+    [ -x "$c" ] && exec "$c" "$@"
+  done
+  ready && exec gjs "$HERE/linux/main.js" "$@"
+fi
+echo "Book Adventures With Sona could not start. Run: bash \"$HERE/scripts/build-linux.sh\"" >&2
+exit 1
